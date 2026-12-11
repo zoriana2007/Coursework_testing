@@ -1,0 +1,228 @@
+﻿
+@model IEnumerable<HydrangeaGarden.Models.Plant>
+@using HydrangeaGarden.Models
+
+@{
+    ViewData["Title"] = "Гортензії для вашого саду";
+
+    var categories = ViewBag.Categories as List<Category>
+        ?? new List<Category>();
+}
+
+<div class="container py-4 py-lg-5">
+
+    <!-- Вступна секція -->
+    <div class="row align-items-center g-4 g-lg-5 bg-success-subtle rounded-4 p-3 p-lg-5 mb-5">
+
+        <div class="col-lg-6">
+            <span class="badge text-bg-success mb-3">
+                HYDRANGEAS
+            </span>
+
+            <h1 class="display-4 fw-bold text-success-emphasis">
+                Краса, яка розквітає у вашому саду
+            </h1>
+
+            <p class="lead text-secondary mt-3">
+                Відкрийте для себе світ гортензій.
+                Обирайте улюблені сорти та створюйте
+                сад своєї мрії разом із нами.
+            </p>
+
+            <a asp-controller="Plants"
+               asp-action="Index"
+               class="btn btn-success btn-lg mt-3">
+                Переглянути каталог
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="col-lg-6">
+            <img src="/images/plants/hydrangeas.jpg"
+                 alt="Гортензія Limelight"
+                 class="img-fluid rounded-4 shadow w-100"
+                 style="height: 380px; object-fit: cover;">
+        </div>
+
+    </div>
+
+    <!-- Категорії -->
+    <section class="mb-5">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <span class="text-success fw-semibold small">
+                    ОБИРАЙТЕ СВОЄ
+                </span>
+                <h2 class="fw-bold mt-1">Категорії гортензій</h2>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            @foreach (var category in categories)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <a asp-controller="Plants"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.Id"
+                       class="card h-100 text-decoration-none border-0 shadow-sm">
+
+                        <div class="card-body p-4">
+                            <div class="fs-2 text-success mb-3">
+                                <i class="bi bi-flower1"></i>
+                            </div>
+
+                            <h5 class="card-title text-dark fw-bold">
+                                @category.Name
+                            </h5>
+
+                            <p class="card-text text-secondary">
+                                @category.Description
+                            </p>
+
+                            <span class="text-success fw-semibold">
+                                Переглянути сорти →
+                            </span>
+                        </div>
+
+                    </a>
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Популярні сорти -->
+    <section class="mb-5">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <span class="text-success fw-semibold small">
+                    НАШ ВИБІР
+                </span>
+                <h2 class="fw-bold mt-1">Популярні сорти</h2>
+            </div>
+
+            <a asp-controller="Plants"
+               asp-action="Index"
+               class="btn btn-outline-success">
+                Переглянути всі
+            </a>
+        </div>
+
+        <div class="row g-4">
+
+            @foreach (var plant in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        <a asp-controller="Plants"
+                           asp-action="Details"
+                           asp-route-id="@plant.Id">
+                            <img src="@plant.ImageUrl"
+                                 alt="@plant.Name"
+                                 class="card-img-top"
+                                 style="height: 250px; object-fit: cover;">
+                        </a>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <span class="badge bg-success-subtle text-success align-self-start mb-2">
+                                @(plant.Category?.Name ?? "Гортензія")
+                            </span>
+
+                            <h5 class="card-title fw-bold">
+                                @plant.Name
+                            </h5>
+
+                            <p class="card-text text-secondary">
+                                @plant.Description
+                            </p>
+
+                            <div class="mt-auto">
+                                <div class="fw-bold fs-5 text-success mb-3">
+                                    @plant.Price.ToString("0.00") грн
+                                </div>
+
+                                <a asp-controller="Plants"
+                                   asp-action="Details"
+                                   asp-route-id="@plant.Id"
+                                   class="btn btn-success w-100">
+                                    Детальніше
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Переваги -->
+    <section class="bg-light rounded-4 p-4 p-lg-5 mb-5">
+
+        <div class="text-center mb-4">
+            <span class="text-success fw-semibold small">
+                ЧОМУ САМЕ МИ?
+            </span>
+            <h2 class="fw-bold mt-2">Турбота про кожну рослину</h2>
+        </div>
+
+        <div class="row g-4 text-center">
+
+            <div class="col-md-4">
+                <i class="bi bi-flower2 display-4 text-success"></i>
+                <h5 class="fw-bold mt-3">Якісні саджанці</h5>
+                <p class="text-secondary">
+                    Ретельно підібрані сорти для вашого саду.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <i class="bi bi-palette display-4 text-success"></i>
+                <h5 class="fw-bold mt-3">Різноманіття сортів</h5>
+                <p class="text-secondary">
+                    Гортензії з різними кольорами та формами суцвіть.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <i class="bi bi-info-circle display-4 text-success"></i>
+                <h5 class="fw-bold mt-3">Інформація про рослини</h5>
+                <p class="text-secondary">
+                    Характеристики кожного сорту для правильного вибору.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Заключний блок -->
+    <section class="text-center bg-success text-white rounded-4 p-4 p-lg-5">
+
+        <h2 class="fw-bold">
+            Знайдіть гортензію для свого саду
+        </h2>
+
+        <p class="lead mt-3">
+            Перегляньте наш каталог та оберіть свій улюблений сорт. Після чого ознайомтесь з інструкцією за доглядом на нашому сайті.
+        </p>
+
+        <a asp-controller="Care"
+           asp-action="Index"
+           class="btn btn-light btn-lg text-success mt-3">
+            Перейти до догляду за гортензіями
+        </a>
+
+    </section>
+
+</div>

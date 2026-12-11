@@ -1,0 +1,215 @@
+@model HydrangeaGarden.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Кошик";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-semibold">Мій кошик</h1>
+        <p class="text-secondary">
+            Ваші обрані саджанці гортензій
+        </p>
+    </div>
+
+    @if (TempData["CartError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["CartError"]
+        </div>
+    }
+
+    @if (TempData["CartSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["CartSuccess"]
+        </div>
+    }
+
+    @if (!Model.Items.Any())
+    {
+        <div class="card border-0 shadow-sm text-center py-5">
+
+            <div class="card-body">
+
+                <div class="display-3 mb-3">🛒</div>
+
+                <h3>Ваш кошик поки порожній</h3>
+
+                <p class="text-secondary">
+                    Знайдіть гортензії, які прикрасять ваш сад.
+                </p>
+
+                <a asp-controller="Plants"
+                   asp-action="Index"
+                   class="btn btn-success px-4 mt-2">
+                    Перейти до каталогу
+                </a>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body">
+
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="row align-items-center py-3 border-bottom">
+
+                                <div class="col-4 col-md-3">
+                                    <img src="@item.ImageUrl"
+                                         alt="@item.Name"
+                                         class="img-fluid rounded"
+                                         style="height: 110px; width: 100%; object-fit: cover;" />
+                                </div>
+
+                                <div class="col-8 col-md-9">
+
+                                    <div class="d-flex justify-content-between gap-2">
+
+                                        <div>
+                                            <h5 class="mb-1">
+                                                @item.Name
+                                            </h5>
+
+                                            <p class="text-secondary mb-2">
+                                                @item.Price.ToString("0.00") грн / шт.
+                                            </p>
+                                        </div>
+
+                                        <form asp-action="Remove"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="plantId"
+                                                   value="@item.PlantId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Видалити
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                                       <form asp-action="Update"
+                                            method="post"
+                                            class="d-flex align-items-center gap-2">
+
+                                            <input type="hidden"
+                                                name="plantId"
+                                                value="@item.PlantId" />
+
+                                            <label class="small text-secondary">
+                                                Кількість:
+                                            </label>
+
+                                            <input type="number"
+                                                name="quantity"
+                                                value="@item.Quantity"
+                                                min="1"
+                                                max="@item.StockQuantity"
+                                                class="form-control form-control-sm"
+                                                style="width: 80px;"
+                                                onchange="this.form.submit()" />
+
+                                        </form>
+
+                                        <strong>
+                                            @item.TotalPrice.ToString("0.00") грн
+                                        </strong>
+
+                                    </div>
+
+                                    @if (item.Quantity > item.StockQuantity)
+                                    {
+                                        <div class="text-danger small mt-2">
+                                            Доступно лише @item.StockQuantity шт.
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-between pt-3">
+
+                            <a asp-controller="Plants"
+                               asp-action="Index"
+                               class="btn btn-outline-success">
+                                ← Продовжити покупки
+                            </a>
+
+                            <form asp-action="Clear" method="post">
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+                                    Очистити кошик
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body">
+
+                        <h4 class="mb-4">Підсумок замовлення</h4>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-secondary">
+                                Кількість товарів:
+                            </span>
+
+                            <strong>
+                                @Model.Items.Sum(item => item.Quantity)
+                            </strong>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-semibold">
+                                Загальна сума:
+                            </span>
+
+                            <strong class="fs-4 text-success">
+                                @Model.TotalAmount.ToString("0.00") грн
+                            </strong>
+                        </div>
+
+                        <a asp-controller="Checkout"
+                        asp-action="Index"
+                        class="btn btn-success w-100">
+                            Перейти до оформлення
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

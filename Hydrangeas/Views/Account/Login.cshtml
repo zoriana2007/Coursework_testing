@@ -1,0 +1,86 @@
+@model HydrangeaGarden.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Вхід";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="text-center mb-2">Вхід до облікового запису</h2>
+                    <p class="text-muted text-center mb-4">
+                        Увійдіть, щоб оформити замовлення
+                    </p>
+
+                    <form asp-action="Login" method="post">
+
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">
+                                Електронна пошта
+                            </label>
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="example@gmail.com" />
+                            <span asp-validation-for="Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">
+                                Пароль
+                            </label>
+                            <input asp-for="Password"
+                                   class="form-control"
+                                   placeholder="Введіть пароль" />
+                            <span asp-validation-for="Password"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="RememberMe"
+                                   class="form-check-input" />
+                            <label asp-for="RememberMe"
+                                   class="form-check-label">
+                                Запам'ятати мене
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Увійти
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">
+                            Ще не маєте облікового запису?
+                        </span>
+                        <a asp-controller="Account"
+                           asp-action="Register"
+                           asp-route-returnUrl="@Model.ReturnUrl"
+                           class="text-success text-decoration-none">
+                            Зареєструватися
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

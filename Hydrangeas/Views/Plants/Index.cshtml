@@ -1,0 +1,250 @@
+@model IEnumerable<HydrangeaGarden.Models.Plant>
+@using HydrangeaGarden.Models
+
+@{
+    ViewData["Title"] = "Каталог гортензій";
+
+    var categories = ViewBag.Categories as List<Category>
+        ?? new List<Category>();
+}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+
+        <h1 class="display-5 fw-bold mt-2">
+            Каталог гортензій
+        </h1>
+
+        <p class="text-secondary lead">
+            Оберіть саджанець, який прикрасить ваш сад.
+        </p>
+    </div>
+
+    <!-- Фільтри -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <form asp-controller="Plants"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="search" class="form-label fw-semibold">
+                            Пошук за назвою
+                        </label>
+
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               value="@ViewBag.Search"
+                               class="form-control"
+                               placeholder="Наприклад, Limelight">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="categoryId" class="form-label fw-semibold">
+                            Категорія
+                        </label>
+
+                        <select id="categoryId"
+                                name="categoryId"
+                                class="form-select">
+
+                            <option value="">Усі категорії</option>
+
+                            @foreach (var category in categories)
+                            {
+                                if (ViewBag.CategoryId != null &&
+                                    (int)ViewBag.CategoryId == category.Id)
+                                {
+                                    <option value="@category.Id" selected>
+                                        @category.Name
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@category.Id">
+                                        @category.Name
+                                    </option>
+                                }
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="sortOrder" class="form-label fw-semibold">
+                            Сортування
+                        </label>
+
+                        <select id="sortOrder"
+                                name="sortOrder"
+                                class="form-select">
+
+                            <option value=""
+                                    selected="@(ViewBag.SortOrder == null || ViewBag.SortOrder == "" ? "selected" : null)">
+                                За замовчуванням
+                            </option>
+
+                            <option value="price_asc"
+                                    selected="@(ViewBag.SortOrder == "price_asc" ? "selected" : null)">
+                                Від дешевших до дорожчих
+                            </option>
+
+                            <option value="price_desc"
+                                    selected="@(ViewBag.SortOrder == "price_desc" ? "selected" : null)">
+                                Від дорожчих до дешевших
+                            </option>
+
+                            <option value="name"
+                                    selected="@(ViewBag.SortOrder == "name" ? "selected" : null)">
+                                За назвою
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            Застосувати
+                        </button>
+
+                        <a asp-controller="Plants"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Скинути
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Кількість товарів -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p class="text-secondary mb-0">
+            Знайдено товарів:
+            <strong class="text-dark">@Model.Count()</strong>
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-center py-5">
+            <i class="bi bi-search display-4 text-secondary"></i>
+
+            <h4 class="mt-3">Саджанців не знайдено</h4>
+
+            <p class="text-secondary">
+                Спробуйте змінити параметри пошуку.
+            </p>
+
+            <a asp-controller="Plants"
+               asp-action="Index"
+               class="btn btn-success">
+                Показати всі товари
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var plant in Model)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        <!-- Фотографія -->
+                        <a asp-controller="Plants"
+                           asp-action="Details"
+                           asp-route-id="@plant.Id"
+                           asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString">
+
+                            <img src="@plant.ImageUrl"
+                                 alt="@plant.Name"
+                                 class="card-img-top"
+                                 style="height: 230px; object-fit: cover;">
+
+                        </a>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+
+                                <span class="badge bg-success-subtle text-success">
+                                    @(plant.Category?.Name ?? "Гортензія")
+                                </span>
+
+                                @if (plant.StockQuantity > 0)
+                                {
+                                    <span class="badge bg-success">
+                                        В наявності
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Немає
+                                    </span>
+                                }
+
+                            </div>
+
+                            <h5 class="card-title fw-bold">
+                                @plant.Name
+                            </h5>
+
+                            <p class="card-text text-secondary small">
+                                @plant.Description
+                            </p>
+
+                            <div class="small text-secondary mb-3">
+                                <div>
+                                    <i class="bi bi-arrows-vertical"></i>
+                                    Висота:
+                                    @(plant.Height?.ToString() ?? "Не вказано") см
+                                </div>
+
+                                <div>
+                                    <i class="bi bi-calendar3"></i>
+                                    Цвітіння:
+                                    @(plant.FloweringPeriod ?? "Не вказано")
+                                </div>
+                            </div>
+
+                            <div class="mt-auto">
+
+                                <h5 class="fw-bold text-success mb-3">
+                                    @plant.Price.ToString("0.00") грн
+                                </h5>
+
+                                <!-- Кнопка детальної інформації -->
+                                <a asp-controller="Plants"
+                                   asp-action="Details"
+                                   asp-route-id="@plant.Id"
+                                   asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+                                   class="btn btn-outline-success w-100">
+                                    Детальніше
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
